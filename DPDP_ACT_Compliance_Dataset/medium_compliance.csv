@@ -1,0 +1,11 @@
+customer_id,name,email,phone,age,gender,city,state,consent_obtained,processing_purpose,retention_period,expiry_date,data_protection_officer,security_measures,audit_trails,created_at
+C001,Amit Kumar,amit@example.com,9876543210,30,Male,Mumbai,Maharashtra,TRUE,Service Delivery,36,2027-06-15,TRUE,TRUE,TRUE,2024-06-15
+C002,Priya Singh,priya@example.com,8765432109,25,Female,Delhi,Delhi,TRUE,Service Delivery,36,2027-06-20,TRUE,TRUE,TRUE,2024-06-20
+C003,Rahul Verma,rahul@example.com,7654321098,35,Male,Bangalore,Karnataka,FALSE,Service Delivery,36,2027-06-25,TRUE,TRUE,TRUE,2024-06-25
+C004,Sneha Patel,sneha@example.com,6543210987,28,Female,Pune,Maharashtra,TRUE,Service Delivery,36,2027-06-30,TRUE,TRUE,TRUE,2024-06-30
+C005,Vikram Mehta,vikram@example.com,5432109876,40,Male,Hyderabad,Telangana,TRUE,Service Delivery,36,2027-07-05,TRUE,FALSE,TRUE,2024-07-05
+C006,Neha Gupta,neha@example.com,4321098765,32,Female,Chennai,Tamil Nadu,TRUE,Service Delivery,36,2027-07-10,TRUE,TRUE,TRUE,2024-07-10
+C007,Arjun Reddy,arjun@example.com,3210987654,27,Male,Kolkata,West Bengal,FALSE,Service Delivery,36,2027-07-15,TRUE,TRUE,TRUE,2024-07-15
+C008,Anita Desai,anita@example.com,2109876543,33,Female,Ahmedabad,Gujarat,TRUE,Service Delivery,36,2027-07-20,TRUE,TRUE,FALSE,2024-07-20
+C009,Deepak Sharma,deepak@example.com,1098765432,29,Male,Jaipur,Rajasthan,TRUE,Service Delivery,36,2027-07-25,TRUE,TRUE,TRUE,2024-07-25
+C010,Pooja Kapoor,pooja@example.com,9988776655,31,Female,Lucknow,Uttar Pradesh,TRUE,Service Delivery,36,2027-07-30,TRUE,TRUE,TRUE,2024-07-30

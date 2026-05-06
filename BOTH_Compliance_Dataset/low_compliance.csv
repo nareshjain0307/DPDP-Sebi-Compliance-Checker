@@ -1,0 +1,11 @@
+company_name,cin_number,company_type,industry,total_revenue,customer_id,name,email,phone,age,gender,city,state,data_source,created_at
+TechVentures India Limited,U74110MH2023PTC123456,Public Limited,Technology,500000000,CUST001,Amit Kumar,amit@example.com,9876543210,30,Male,Mumbai,Maharashtra,website,2024-06-15
+Innovate Solutions Limited,U72300MH2022PTC234567,Public Limited,Financial Services,800000000,CUST002,Priya Singh,priya@example.com,8765432109,25,Female,Delhi,Delhi,app,2024-06-20
+Growth Industries Limited,U72100MH2021PTC345678,Public Limited,Manufacturing,600000000,CUST003,Rahul Verma,rahul@example.com,7654321098,35,Male,Bangalore,Karnataka,referral,2024-06-25
+Smart Systems Limited,U72300MH2020PTC456789,Public Limited,Technology,750000000,CUST004,Sneha Patel,sneha@example.com,6543210987,28,Female,Pune,Maharashtra,walk-in,2024-06-30
+Prime Holdings Limited,U74110MH2019PTC567890,Public Limited,Real Estate,450000000,CUST005,Vikram Mehta,vikram@example.com,5432109876,40,Male,Hyderabad,Telangana,website,2024-07-05
+Global Tech Limited,U72300MH2018PTC678901,Public Limited,Technology,900000000,CUST006,Neha Gupta,neha@example.com,4321098765,32,Female,Chennai,Tamil Nadu,app,2024-07-10
+Excel Services Limited,U74110MH2017PTC789012,Public Limited,Consulting,350000000,CUST007,Arjun Reddy,arjun@example.com,3210987654,27,Male,Kolkata,West Bengal,referral,2024-07-15
+Apex Industries Limited,U72100MH2016PTC890123,Public Limited,Manufacturing,550000000,CUST008,Anita Desai,anita@example.com,2109876543,33,Female,Ahmedabad,Gujarat,website,2024-07-20
+Vision Corp Limited,U72300MH2015PTC901234,Public Limited,Healthcare,650000000,CUST009,Deepak Sharma,deepak@example.com,1098765432,29,Male,Jaipur,Rajasthan,app,2024-07-25
+Future Ventures Limited,U74110MH2014PTC012345,Public Limited,Technology,400000000,CUST010,Pooja Kapoor,pooja@example.com,9988776655,31,Female,Lucknow,Uttar Pradesh,walk-in,2024-07-30

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Checker - DPDP & SEBI Compliance</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeAuthModal()">&times;</span>
+            <div class="auth-container">
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-form">
+                    <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" required placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Don't have an account? 
+                        <a href="#" onclick="showRegisterForm()">Register</a>
+                    </p>
+                </div>
+                
+                <!-- Register Form -->
+                <div id="registerForm" class="auth-form" style="display: none;">
+                    <h2><i class="fas fa-user-plus"></i> Register</h2>
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label for="registerName">Full Name</label>
+                            <input type="text" id="registerName" required placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerOrg">Organization (Optional)</label>
+                            <input type="text" id="registerOrg" placeholder="Enter your organization">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" required placeholder="Create a password (min 8 chars)" minlength="8">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerConfirm">Confirm Password</label>
+                            <input type="password" id="registerConfirm" required placeholder="Confirm your password" minlength="8">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="fas fa-user-plus"></i> Register
+                        </button>
+                    </form>
+                    <p class="auth-switch">
+                        Already have an account? 
+                        <a href="#" onclick="showLoginForm()">Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="apiKeyModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeApiKeyModal()">&times;</span>
+            <div class="api-key-container">
+                <h2><i class="fas fa-key"></i> API Key Configuration</h2>
+                <p class="api-key-desc">Enter your API key to enable data fetching. The key will be stored securely in your browser.</p>
+                <form onsubmit="saveApiKey(event)">
+                    <div class="form-group">
+                        <label for="apiKeyInput">API Key</label>
+                        <div class="api-key-input-wrapper">
+                            <input type="password" id="apiKeyInput" placeholder="Enter your API key">
+                            <button type="button" class="toggle-api-key" onclick="toggleApiKeyVisibility()">
+                                <i class="fas fa-eye" id="apiKeyToggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="api-key-actions">
+                        <button type="button" class="btn btn-outline" onclick="clearApiKey()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                    </div>
+                </form>
+                <div id="apiKeyStatus" class="api-key-status"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-halved"></i>
+                    <h1>Compliance Checker</h1>
+                </div>
+                <nav class="nav">
+                    <a href="#home">Home</a>
+                    <a href="#dashboard">Dashboard</a>
+                    <a href="#dpdp-checker">DPDP Checker</a>
+                    <a href="#sebi-checker">SEBI Checker</a>
+                    <a href="#device-audit">Device Audit</a>
+                </nav>
+                <div class="auth-buttons">
+                    <div id="loggedOutButtons">
+                        <button class="btn btn-outline" onclick="openAuthModal('login')">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                        <button class="btn btn-primary" onclick="openAuthModal('register')">
+                            <i class="fas fa-user-plus"></i> Register
+                        </button>
+                    </div>
+                    <div id="loggedInUser" style="display: none;">
+                        <div class="api-key-section">
+                            <button class="btn btn-outline api-key-btn" onclick="openApiKeyModal()">
+                                <i class="fas fa-key"></i> API Key
+                            </button>
+                            <span id="apiKeyIndicator" class="api-key-indicator" style="display: none;">
+                                <i class="fas fa-check-circle"></i>
+                            </span>
+                        </div>
+                        <div class="user-menu">
+                            <button class="user-menu-btn" onclick="toggleUserDropdown()">
+                                <i class="fas fa-user-circle"></i>
+                                <span id="userName">User</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                            <div id="userDropdown" class="user-dropdown">
+                                <a href="#" onclick="showUserProfile()"><i class="fas fa-user"></i> Profile</a>
+                                <a href="#" onclick="handleChangePassword()"><i class="fas fa-key"></i> Change Password</a>
+                                <hr>
+                                <a href="#" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2 class="hero-title">India's DPDP & SEBI Compliance Solution</h2>
+                    <p class="hero-subtitle">Ensure your company's data practices comply with India's Digital Personal Data Protection (DPDP) Act, 2023 and SEBI ICDR/LODR regulations. Upload your dataset and get instant compliance insights.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click();">Start Compliance Check</button>
+                        <button class="btn btn-secondary" onclick="document.querySelector('.nav a[href=\'#dashboard\']').click();">View Dashboard</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <i class="fas fa-file-check"></i>
+                            <div class="stat-value">100%</div>
+                            <div class="stat-label">Comprehensive Analysis</div>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-shield-alt"></i>
+                            <div class="stat-value">Instant</div>
+                            <div class="stat-label">Results</div>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-certificate"></i>
+                            <div class="stat-value">DPDP + SEBI</div>
+                            <div class="stat-label">Compliance Ready</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard-section hidden">
+        <div class="container">
+            <div class="section-header">
+                <h2>Compliance Dashboard</h2>
+                <p>Real-time overview of your compliance activities and statistics</p>
+                <button class="btn btn-outline reset-btn" onclick="resetDashboardData()">
+                    <i class="fas fa-redo"></i> Reset Dashboard
+                </button>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Stats Cards -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span id="totalChecks" class="stat-number">0</span>
+                            <span class="stat-label">Total Checks</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span id="avgScore" class="stat-number">0%</span>
+                            <span class="stat-label">Avg Score</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span id="totalFiles" class="stat-number">0</span>
+                            <span class="stat-label">Files Analyzed</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="stat-info">
+                            <span id="upcomingEvents" class="stat-number">0</span>
+                            <span class="stat-label">Upcoming Events</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="dashboard-charts">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-pie"></i> Compliance Distribution</h3>
+                        <div id="complianceChart" class="chart-container">
+                            <canvas id="compliancePieChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Recent Activity</h3>
+                        <div id="activityChart" class="chart-container">
+                            <canvas id="activityBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & History -->
+                <div class="dashboard-activity">
+                    <div class="activity-card">
+                        <h3><i class="fas fa-history"></i> Recent Compliance Checks</h3>
+                        <div id="recentChecks" class="activity-list">
+                            <div class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                <p>No compliance checks yet. Upload a file to get started!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-card">
+                        <h3><i class="fas fa-audit"></i> Audit Log</h3>
+                        <div id="auditLog" class="activity-list">
+                            <div class="empty-state">
+                                <i class="fas fa-clipboard-list"></i>
+                                <p>No audit events recorded yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Benchmark Comparison -->
+                <div class="benchmark-section">
+                    <h3><i class="fas fa-balance-scale"></i> Industry Benchmark Comparison</h3>
+                    <div id="benchmarkComparison" class="benchmark-grid">
+                        <div class="benchmark-card">
+                            <h4>Your Average</h4>
+                            <div id="userBenchmark" class="benchmark-value">--</div>
+                        </div>
+                        <div class="benchmark-card">
+                            <h4>Industry Average</h4>
+                            <div id="industryBenchmark" class="benchmark-value">75%</div>
+                        </div>
+                        <div class="benchmark-card">
+                            <h4>Best Practice</h4>
+                            <div id="bestPractice" class="benchmark-value">90%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Powerful Compliance Features</h2>
+                <p>Comprehensive tools to ensure your data practices meet DPDP Act and SEBI regulatory requirements</p>
+            </div>
+            <div class="features-grid">
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Data Discovery</h3>
+                    <p>Automatically identifies personal, sensitive data fields and financial metrics in your dataset</p>
+                </a>
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <h3>Dual Compliance Assessment</h3>
+                    <p>Detailed compliance scores for both DPDP Act and SEBI ICDR/LODR requirements</p>
+                </a>
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-radiation"></i>
+                    </div>
+                    <h3>Risk Analysis</h3>
+                    <p>Identifies high-risk data fields, potential vulnerabilities, and regulatory gaps</p>
+                </a>
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3>Recommendations</h3>
+                    <p>Actionable suggestions to improve compliance posture for both frameworks</p>
+                </a>
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-export"></i>
+                    </div>
+                    <h3>Report Generation</h3>
+                    <p>Professional compliance reports in PDF, Excel, and text formats</p>
+                </a>
+                <a href="#dashboard" onclick="document.querySelector('.nav a[href=\'#dashboard\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Dashboard & Analytics</h3>
+                    <p>Real-time compliance tracking with interactive charts and audit trails</p>
+                </a>
+                <a href="#sebi-checker" onclick="document.querySelector('.nav a[href=\'#sebi-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-building-columns"></i>
+                    </div>
+                    <h3>IPO Readiness Check</h3>
+                    <p>SEBI compliance assessment for companies planning public offerings</p>
+                </a>
+                <a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click(); return false;" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Real-time Analysis</h3>
+                    <p>Instant processing and results without data storage</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section id="upload" class="upload-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Start Your Compliance Check</h2>
+                <p>Upload your CSV file to get instant compliance assessment</p>
+            </div>
+            
+            <div class="upload-container">
+                <!-- Compliance Type Selector (Hidden because it's managed by SPA logic) -->
+                <div class="compliance-selector" style="display: none;">
+                    <h3>Select Compliance Type</h3>
+                    <div class="selector-options">
+                        <label class="selector-option">
+                            <input type="radio" name="complianceType" value="dpdp" checked>
+                            <span class="option-content">
+                                <i class="fas fa-user-shield"></i>
+                                <span class="option-title">DPDP Act</span>
+                                <span class="option-desc">Data Protection Compliance</span>
+                            </span>
+                        </label>
+                        <label class="selector-option">
+                            <input type="radio" name="complianceType" value="sebi">
+                            <span class="option-content">
+                                <i class="fas fa-building-columns"></i>
+                                <span class="option-title">SEBI Regulations</span>
+                                <span class="option-desc">IPO & Listing Compliance</span>
+                            </span>
+                        </label>
+                        <label class="selector-option">
+                            <input type="radio" name="complianceType" value="both">
+                            <span class="option-content">
+                                <i class="fas fa-clipboard-check"></i>
+                                <span class="option-title">Both</span>
+                                <span class="option-desc">Complete Compliance Check</span>
+                            </span>
+                        </label>
+                        <label class="selector-option">
+                            <input type="radio" name="complianceType" value="device">
+                            <span class="option-content">
+                                <i class="fas fa-laptop"></i>
+                                <span class="option-title">Device Audit</span>
+                                <span class="option-desc">Endpoint Security Check</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Drop your file here</h3>
+                    <p>or</p>
+                    <button class="btn btn-primary" type="button">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                    <p class="upload-hint" id="uploadHint">CSV files only (max 50MB)</p>
+                    <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- API Data Fetch Section -->
+                <div class="api-fetch-section">
+                    <h3><i class="fas fa-server"></i> Fetch Data from API</h3>
+                    <p class="api-fetch-desc">Enter your server API details to fetch data directly from your database</p>
+                    <form onsubmit="fetchApiData(event)">
+                        <div class="form-group">
+                            <label for="serverApiUrl">API Endpoint URL</label>
+                            <input type="url" id="serverApiUrl" placeholder="https://api.example.com/data">
+                        </div>
+                        <div class="form-group">
+                            <label for="serverApiKey">Server API Key</label>
+                            <div class="api-key-input-wrapper">
+                                <input type="password" id="serverApiKey" placeholder="Enter your server API key">
+                                <button type="button" class="toggle-api-key" onclick="toggleServerApiKeyVisibility()">
+                                    <i class="fas fa-eye" id="serverApiKeyToggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">
+                            <i class="fas fa-download"></i> Fetch Data
+                        </button>
+                    </form>
+                    
+                    <!-- Fetched Data Preview -->
+                    <div id="fetchedDataPreview" class="fetched-data-preview" style="display: none;">
+                        <h4><i class="fas fa-database"></i> Fetched Data Preview</h4>
+                        <div class="data-summary">
+                            <span id="fetchedRecordsCount">0</span> records loaded
+                        </div>
+                        <div class="compliance-check-buttons">
+                            <button class="btn btn-dpdp" onclick="checkFetchedDataCompliance('dpdp')">
+                                <i class="fas fa-user-shield"></i> Check DPDP Compliance
+                            </button>
+                            <button class="btn btn-sebi" onclick="checkFetchedDataCompliance('sebi')">
+                                <i class="fas fa-building-columns"></i> Check SEBI Compliance
+                            </button>
+                            <button class="btn btn-both" onclick="checkFetchedDataCompliance('both')">
+                                <i class="fas fa-clipboard-check"></i> Check Both
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="apiFetchStatus" class="api-fetch-status"></div>
+                </div>
+
+                <div class="sample-file-section">
+                    <p>Not ready with your data? Choose a sample dataset to test:</p>
+                    
+                    <!-- DPDP Samples -->
+                    <div class="sample-group" id="dpdpSamples">
+                        <h4><i class="fas fa-user-shield"></i> DPDP Sample Datasets</h4>
+                        <div class="sample-buttons">
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/basic'">
+                                <i class="fas fa-file-csv"></i> Basic Customer Data
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/healthcare'">
+                                <i class="fas fa-heartbeat"></i> Healthcare Records
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/financial'">
+                                <i class="fas fa-credit-card"></i> Financial Transactions
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/employee'">
+                                <i class="fas fa-users"></i> Employee Database
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- SEBI Samples -->
+                    <div class="sample-group" id="sebiSamples" style="display: none;">
+                        <h4><i class="fas fa-building-columns"></i> SEBI Sample Datasets</h4>
+                        <div class="sample-buttons">
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/sebi/basic'">
+                                <i class="fas fa-file-csv"></i> Basic Company Data
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/sebi/high_compliance'">
+                                <i class="fas fa-check-circle"></i> High Compliance
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/sebi/medium_compliance'">
+                                <i class="fas fa-exclamation-circle"></i> Medium Compliance
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/sebi/low_compliance'">
+                                <i class="fas fa-times-circle"></i> Low Compliance
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Both Samples -->
+                    <div class="sample-group" id="bothSamples" style="display: none;">
+                        <h4><i class="fas fa-clipboard-check"></i> Complete Compliance (DPDP + SEBI)</h4>
+                        <div class="sample-buttons">
+                            <button class="btn btn-secondary" onclick="window.location.href='/api/sample-csv/both/complete'">
+                                <i class="fas fa-file-csv"></i> Complete Dataset (10 Records)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Device Audit Samples -->
+                    <div class="sample-group" id="deviceSamples" style="display: none;">
+                        <h4><i class="fas fa-laptop"></i> Device Audit Scripts</h4>
+                        <p>Download and run the audit script on your device, then upload the generated JSON file.</p>
+                        <div class="sample-buttons">
+                            <button class="btn btn-secondary" onclick="window.location.href='/device_audit_scripts/linux_dpdp_audit.sh'">
+                                <i class="fab fa-linux"></i> Linux Audit Script
+                            </button>
+                            <button class="btn btn-secondary" onclick="window.location.href='/device_audit_scripts/windows_dpdp_audit.bat'">
+                                <i class="fab fa-windows"></i> Windows Audit Script
+                            </button>
+                        </div>
+                        <div class="device-audit-instructions">
+                            <h5><i class="fas fa-info-circle"></i> Instructions:</h5>
+                            <ol>
+                                <li>Download the appropriate script for your operating system</li>
+                                <li>Run the script (Linux: <code>sudo bash linux_dpdp_audit.sh</code>, Windows: Run as Administrator)</li>
+                                <li>The script will generate a JSON audit file</li>
+                                <li>Upload the JSON file here for DPDP compliance analysis</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="results-section">
+        <div class="container">
+            <div class="results-container" id="resultsContainer" style="display: none;">
+                <div class="results-header">
+                    <h2>Compliance Analysis Results</h2>
+                    <p id="resultsFileName"></p>
+                </div>
+                
+                <!-- Overall Score -->
+                <div class="score-card">
+                    <div class="score-header">
+                        <h3>Overall Compliance Score</h3>
+                        <span id="overallScore" class="score-value">0%</span>
+                    </div>
+                    <div class="score-bar">
+                        <div id="scoreFill" class="score-fill" style="width: 0%"></div>
+                    </div>
+                    <div id="riskLevel" class="risk-level"></div>
+                    <div id="complianceTypeBadge" class="compliance-type-badge"></div>
+                </div>
+
+                <!-- SEBI Category Scores (Hidden by default) -->
+                <div id="sebiCategoryScores" class="category-scores-section" style="display: none;">
+                    <h3><i class="fas fa-chart-pie"></i> Category-wise Compliance Scores</h3>
+                    <div class="category-scores-grid">
+                        <div class="category-score-card">
+                            <h4>Eligibility Requirements</h4>
+                            <div id="eligibilityScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 20%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Financial Disclosures</h4>
+                            <div id="financialScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 20%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Capital Structure</h4>
+                            <div id="capitalScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 15%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Board Composition</h4>
+                            <div id="boardScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 15%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Board Committees</h4>
+                            <div id="committeesScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 10%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Disclosure Requirements</h4>
+                            <div id="disclosureScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 10%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Audit Requirements</h4>
+                            <div id="auditScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 5%</div>
+                        </div>
+                        <div class="category-score-card">
+                            <h4>Legal Requirements</h4>
+                            <div id="legalScore" class="category-score-value">0%</div>
+                            <div class="category-weight">Weight: 5%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment -->
+                <div class="risk-section">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Risk Assessment</h3>
+                    <div id="riskAssessment" class="risk-content"></div>
+                </div>
+
+                <!-- Data Fields Analysis -->
+                <div class="analysis-section">
+                    <h3><i class="fas fa-table"></i> Data Fields Analysis</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-card">
+                            <h4>Personal Data Fields</h4>
+                            <div id="personalDataFields" class="field-list"></div>
+                        </div>
+                        <div class="analysis-card high-risk">
+                            <h4>Sensitive Personal Data Fields</h4>
+                            <div id="sensitiveDataFields" class="field-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance Issues -->
+                <div class="issues-section">
+                    <h3><i class="fas fa-exclamation-circle"></i> Compliance Issues</h3>
+                    <div id="complianceIssues" class="issues-content"></div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="recommendations-section">
+                    <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+                    <div id="recommendations" class="recommendations-content"></div>
+                </div>
+
+                <!-- Data Statistics -->
+                <div class="data-stats-section">
+                    <h3><i class="fas fa-chart-bar"></i> Data Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-database"></i></div>
+                            <div class="stat-value" id="totalRecords">0</div>
+                            <div class="stat-label">Total Records</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-columns"></i></div>
+                            <div class="stat-value" id="totalColumns">0</div>
+                            <div class="stat-label">Total Columns</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+                            <div class="stat-value" id="personalDataCount">0</div>
+                            <div class="stat-label">Personal Data Fields</div>
+                        </div>
+                        <div class="stat-card high-risk">
+                            <div class="stat-icon"><i class="fas fa-shield-alt"></i></div>
+                            <div class="stat-value" id="sensitiveDataCount">0</div>
+                            <div class="stat-label">Sensitive Data Fields</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance Breakdown -->
+                <div class="compliance-breakdown-section">
+                    <h3><i class="fas fa-clipboard-check"></i> Compliance Breakdown</h3>
+                    
+                    <!-- DPDP Breakdown -->
+                    <div id="dpdpBreakdown" class="breakdown-grid">
+                        <div class="breakdown-card">
+                            <h4>Anonymization Status</h4>
+                            <div id="anonymizationStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Consent Mechanism</h4>
+                            <div id="consentMechanism" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Data Retention</h4>
+                            <div id="dataRetention" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Security Measures</h4>
+                            <div id="securityMeasures" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Incident Response</h4>
+                            <div id="incidentResponse" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Data Protection Officer</h4>
+                            <div id="dataProtectionOfficer" class="status-value"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- SEBI Breakdown -->
+                    <div id="sebiBreakdown" class="breakdown-grid" style="display: none;">
+                        <div class="breakdown-card">
+                            <h4>IPO Readiness</h4>
+                            <div id="ipoReadiness" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Board Compliance</h4>
+                            <div id="boardCompliance" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Independent Directors</h4>
+                            <div id="independentDirectorsStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Women Director</h4>
+                            <div id="womenDirectorStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Audit Committee</h4>
+                            <div id="auditCommitteeStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Statutory Audit</h4>
+                            <div id="statutoryAuditStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Promoter Contribution</h4>
+                            <div id="promoterContributionStatus" class="status-value"></div>
+                        </div>
+                        <div class="breakdown-card">
+                            <h4>Public Shareholding</h4>
+                            <div id="publicShareholdingStatus" class="status-value"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Compliance Report -->
+                <div class="detailed-report-section">
+                    <h3><i class="fas fa-file-alt"></i> Detailed Compliance Report</h3>
+                    <div id="detailedReport" class="report-content"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="results-actions">
+                    <div class="dropdown" style="display: inline-block; margin-right: 10px;">
+                        <button class="btn btn-primary dropdown-toggle" type="button" id="downloadDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-download"></i> Download Report
+                        </button>
+                        <div class="dropdown-menu" aria-labelledby="downloadDropdown">
+                            <a class="dropdown-item" href="#" onclick="downloadPDFReport(); return false;">
+                                <i class="fas fa-file-pdf" style="color: #c53030;"></i> Download PDF
+                            </a>
+                            <a class="dropdown-item" href="#" onclick="downloadExcelReport(); return false;">
+                                <i class="fas fa-file-excel" style="color: #38a169;"></i> Download Excel
+                            </a>
+                            <a class="dropdown-item" href="#" onclick="downloadReport(); return false;">
+                                <i class="fas fa-file-alt" style="color: #2c5282;"></i> Download Text
+                            </a>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetForm()">
+                        <i class="fas fa-redo"></i> Check Another File
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>How It Works</h2>
+                <p>Simple three-step process to ensure DPDP compliance</p>
+            </div>
+            
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Upload Your Data</h3>
+                        <p>Upload your CSV file containing company or user data</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Automated Analysis</h3>
+                        <p>Our system analyzes your data against DPDP Act requirements</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Get Compliance Report</h3>
+                        <p>Receive detailed compliance score and actionable recommendations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About DPDP & SEBI -->
+    <section id="about" class="about-dpdp">
+        <div class="container">
+            <div class="section-header">
+                <h2>About DPDP Act & SEBI Regulations</h2>
+                <p>India's Data Protection and Securities Law Framework</p>
+            </div>
+            
+            <div class="dpdp-info">
+                <div class="info-card">
+                    <h3><i class="fas fa-user-shield"></i> What is the DPDP Act?</h3>
+                    <p>The Digital Personal Data Protection (DPDP) Act, 2023 is India's comprehensive data protection law that regulates how personal data is collected, processed, shared, and stored. It aims to protect the digital personal data of individuals while ensuring a free and open digital economy.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3><i class="fas fa-building-columns"></i> What are SEBI Regulations?</h3>
+                    <p>SEBI (Securities and Exchange Board of India) regulations, including ICDR (Issue of Capital and Disclosure Requirements) and LODR (Listing Obligations and Disclosure Requirements), govern public offerings and listed companies in India. They ensure transparency, investor protection, and market integrity.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3><i class="fas fa-gavel"></i> DPDP Key Principles</h3>
+                    <ul>
+                        <li>Lawfulness and Transparency</li>
+                        <li>Purpose Limitation</li>
+                        <li>Data Minimization</li>
+                        <li>Accuracy and Storage Limitation</li>
+                        <li>Security and Accountability</li>
+                        <li>Consent Management</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3><i class="fas fa-clipboard-list"></i> SEBI Compliance Areas</h3>
+                    <ul>
+                        <li>Eligibility Requirements for IPO</li>
+                        <li>Financial Disclosures</li>
+                        <li>Corporate Governance</li>
+                        <li>Risk Factor Disclosure</li>
+                        <li>Related Party Transactions</li>
+                        <li>Material Documents & Proceeds</li>
+                    </ul>
+                </div>
+                
+                <div class="info-card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> DPDP Penalties</h3>
+                    <p>The DPDP Act imposes significant penalties for violations, including fines up to ₹250 crore for serious offenses and ₹50 crore for minor violations. Organizations failing to comply may also face restrictions on data processing activities.</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3><i class="fas fa-balance-scale"></i> SEBI Penalties</h3>
+                    <p>SEBI violations can result in penalties up to ₹25 crore, imprisonment up to 10 years for fraud, debarment from capital markets, and directions to cease and desist from violations. Non-compliance with disclosure requirements can lead to delisting and regulatory action.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Compliance Checker</h3>
+                    <p>Your trusted partner in ensuring data protection compliance with India's DPDP Act, 2023 and SEBI regulations.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home" onclick="document.querySelector('.nav a[href=\'#home\']').click();">Home</a></li>
+                        <li><a href="#dpdp-checker" onclick="document.querySelector('.nav a[href=\'#dpdp-checker\']').click();">DPDP Checker</a></li>
+                        <li><a href="#sebi-checker" onclick="document.querySelector('.nav a[href=\'#sebi-checker\']').click();">SEBI Checker</a></li>
+                        <li><a href="#device-audit" onclick="document.querySelector('.nav a[href=\'#device-audit\']').click();">Device Audit</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Data Protection Policy</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section" id="contact">
+                    <h4>Contact Us</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>info@dpdpcompliance.in</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>+91 9xxxx xxxx9</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Mumbai, India</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 - 2026 DPDP Compliance Checker. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
