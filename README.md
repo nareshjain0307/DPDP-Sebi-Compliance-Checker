@@ -10,6 +10,18 @@ This system provides automated compliance assessment for:
 
 The system analyzes CSV datasets to identify personal/sensitive data fields, checks compliance against regulatory requirements, provides risk assessments, and generates actionable recommendations.
 
+## 📸 Screenshots
+
+### Main Dashboard
+![Main Dashboard](Screenshots/main.png)
+
+### Data Analysis Sample
+![Data Analysis Sample](Screenshots/sample.png)
+
+### Compliance Report
+![Compliance Report](Screenshots/report.png)
+
+
 ## 🌟 Key Features
 
 ### Dual Compliance Assessment
